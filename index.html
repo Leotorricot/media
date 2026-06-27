@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Álbum de Prompts — Herramienta de administración de prompts con ABM conectada a Google Sheets">
+    <title>Álbum de Prompts — Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ============ HEADER ============ -->
+    <header class="header" id="main-header">
+        <div class="header__inner">
+            <div class="header__brand">
+                <div class="header__logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#logo-gradient)"/>
+                        <path d="M9 10h14M9 16h10M9 22h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="logo-gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#6c5ce7"/>
+                                <stop offset="100%" stop-color="#a29bfe"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h1 class="header__title">Álbum de Prompts</h1>
+            </div>
+
+            <div class="header__actions">
+                <button class="btn btn--primary" id="btn-new-prompt" title="Crear nuevo prompt">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Nuevo Prompt</span>
+                </button>
+
+                <button class="theme-toggle" id="btn-theme-toggle" title="Cambiar tema" aria-label="Cambiar entre modo claro y oscuro">
+                    <div class="theme-toggle__track">
+                        <div class="theme-toggle__thumb">
+                            <!-- Sol -->
+                            <svg class="theme-toggle__icon theme-toggle__icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <circle cx="12" cy="12" r="5"/>
+                                <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                            </svg>
+                            <!-- Luna -->
+                            <svg class="theme-toggle__icon theme-toggle__icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main class="main" id="main-content">
+
+        <!-- Toolbar: Search + Filter -->
+        <div class="toolbar" id="toolbar">
+            <div class="search-box" id="search-box">
+                <svg class="search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" class="search-box__input" id="search-input" placeholder="Buscar prompts..." autocomplete="off">
+                <button class="search-box__clear hidden" id="search-clear" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="filter-group" id="filter-group">
+                <select class="filter-select" id="filter-category" title="Filtrar por categoría">
+                    <option value="">Todas las categorías</option>
+                </select>
+                <div class="prompt-count" id="prompt-count">
+                    <span id="count-number">0</span> prompts
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Skeleton -->
+        <div class="skeleton-grid" id="loading-skeleton">
+            <div class="skeleton-card">
+                <div class="skeleton-line skeleton-line--short"></div>
+                <div class="skeleton-line skeleton-line--medium"></div>
+                <div class="skeleton-line skeleton-line--long"></div>
+                <div class="skeleton-line skeleton-line--medium"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-line skeleton-line--short"></div>
+                <div class="skeleton-line skeleton-line--medium"></div>
+                <div class="skeleton-line skeleton-line--long"></div>
+                <div class="skeleton-line skeleton-line--medium"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-line skeleton-line--short"></div>
+                <div class="skeleton-line skeleton-line--medium"></div>
+                <div class="skeleton-line skeleton-line--long"></div>
+                <div class="skeleton-line skeleton-line--medium"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skeleton-line skeleton-line--short"></div>
+                <div class="skeleton-line skeleton-line--medium"></div>
+                <div class="skeleton-line skeleton-line--long"></div>
+                <div class="skeleton-line skeleton-line--medium"></div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="empty-state">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.4">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            <h2 id="empty-title">No hay prompts todavía</h2>
+            <p id="empty-description">Creá tu primer prompt para empezar a construir tu colección.</p>
+            <button class="btn btn--primary" id="btn-empty-new">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Crear Prompt
+            </button>
+        </div>
+
+        <!-- Prompts Table -->
+        <div class="table-container hidden" id="table-container">
+            <table class="prompts-table" id="prompts-table">
+                <thead>
+                    <tr>
+                        <th class="th-categoria">Categoría</th>
+                        <th class="th-nombre">Nombre</th>
+                        <th class="th-prompt">Prompt</th>
+                        <th class="th-ejemplos">Ejemplos</th>
+                        <th class="th-fecha">Fecha</th>
+                        <th class="th-acciones">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="prompts-tbody">
+                    <!-- Rows rendered by JS -->
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- ============ MODAL ============ -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+        <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal__header">
+                <h2 class="modal__title" id="modal-title">Nuevo Prompt</h2>
+                <button class="modal__close" id="modal-close" title="Cerrar" aria-label="Cerrar modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form class="modal__form" id="prompt-form">
+                <input type="hidden" id="form-id">
+
+                <div class="form-group">
+                    <label class="form-label" for="form-categoria">Categoría</label>
+                    <div class="form-combo">
+                        <input type="text" class="form-input" id="form-categoria" placeholder="Ej: Marketing, Desarrollo, Escritura..." required list="categories-list" autocomplete="off">
+                        <datalist id="categories-list"></datalist>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="form-nombre">Nombre del Prompt</label>
+                    <input type="text" class="form-input" id="form-nombre" placeholder="Ej: Generador de copies para redes sociales" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="form-prompt">Prompt</label>
+                    <textarea class="form-textarea" id="form-prompt" rows="6" placeholder="Escribí el prompt completo aquí. Usá {variables} para las partes dinámicas." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="form-ejemplos">Ejemplos</label>
+                    <textarea class="form-textarea" id="form-ejemplos" rows="4" placeholder="Agregá ejemplos de uso, variables de ejemplo, o resultados esperados."></textarea>
+                </div>
+
+                <div class="modal__actions">
+                    <button type="button" class="btn btn--ghost" id="modal-cancel">Cancelar</button>
+                    <button type="submit" class="btn btn--primary" id="modal-submit">
+                        <span id="modal-submit-text">Guardar Prompt</span>
+                        <div class="btn-spinner hidden" id="modal-spinner">
+                            <div class="spinner"></div>
+                        </div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============ CONFIRM DIALOG ============ -->
+    <div class="modal-overlay hidden" id="confirm-overlay">
+        <div class="modal modal--confirm" id="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+            <div class="confirm__icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <h3 class="confirm__title" id="confirm-title">¿Eliminar este prompt?</h3>
+            <p class="confirm__message" id="confirm-message">Esta acción no se puede deshacer.</p>
+            <div class="confirm__actions">
+                <button class="btn btn--ghost" id="confirm-cancel">Cancelar</button>
+                <button class="btn btn--danger" id="confirm-accept">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ TOAST CONTAINER ============ -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <!-- ============ VIEW MODAL (for reading full prompt) ============ -->
+    <div class="modal-overlay hidden" id="view-overlay">
+        <div class="modal modal--view" id="view-modal" role="dialog" aria-modal="true" aria-labelledby="view-title">
+            <div class="modal__header">
+                <div>
+                    <span class="view__badge" id="view-category">Categoría</span>
+                    <h2 class="modal__title" id="view-title">Nombre del Prompt</h2>
+                </div>
+                <button class="modal__close" id="view-close" title="Cerrar" aria-label="Cerrar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="view__body">
+                <div class="view__date-row hidden">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    <span>Creado el <strong id="view-date"></strong></span>
+                </div>
+                <div class="view__section">
+                    <h4 class="view__label">Prompt</h4>
+                    <div class="view__content" id="view-prompt"></div>
+                    <button class="btn btn--outline btn--sm" id="view-copy-prompt" title="Copiar prompt">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        Copiar
+                    </button>
+                </div>
+                <div class="view__section" id="view-examples-section">
+                    <h4 class="view__label">Ejemplos</h4>
+                    <div class="view__content" id="view-examples"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
